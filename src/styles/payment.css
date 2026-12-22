@@ -1,0 +1,174 @@
+.checkout-section {
+	display: grid;
+	grid-template-columns: minmax(280px, 320px) minmax(0, 780px);
+	justify-content: center; /* bikin blok kiri + kanan pas di tengah */
+	gap: 48px;
+	align-items: start;
+	padding: 56px 24px 80px;
+	color: #ffffff;
+}
+
+.checkout-details {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	width: 100%;
+	min-width: 0; /* cegah overflow di grid/flex */
+}
+
+.checkout-plan-card {
+	width: 100%;
+}
+
+.checkout-change-plan {
+	display: block;
+	text-align: center;
+	text-decoration: none;
+}
+
+.payment-methods {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(220px, 1fr));
+	gap: 20px;
+}
+
+.payment-option {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 16px 20px;
+	border: 1px solid rgba(255, 255, 255, 0.25);
+	border-radius: 10px;
+	background-color: #ffffff;
+	color: #181a1c;
+	cursor: pointer;
+	transition:
+		border-color 0.2s ease,
+		box-shadow 0.2s ease;
+}
+
+.payment-option.is-selected {
+	border-color: #3b59d9;
+	box-shadow: 0 0 0 2px rgba(59, 89, 217, 0.35);
+}
+
+.payment-option input[type="radio"] {
+	width: 18px;
+	height: 18px;
+	accent-color: #192bc2;
+	cursor: pointer;
+}
+
+.payment-brands {
+	font-size: 0.9rem;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+}
+
+.voucher-row {
+	display: flex;
+	gap: 14px;
+	align-items: center;
+}
+
+.voucher-input {
+	flex: 1;
+	padding: 14px 18px;
+	border-radius: 8px;
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	background-color: #ffffff;
+	color: #181a1c;
+	font-size: 0.95rem;
+}
+
+.voucher-input::placeholder {
+	color: #7a828e;
+}
+
+.voucher-btn {
+	padding: 14px 28px;
+	border-radius: 999px;
+	border: none;
+	background-color: #2f3337;
+	color: #ffffff;
+	font-size: 0.9rem;
+	font-weight: 600;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: opacity 0.2s ease;
+}
+
+.voucher-btn:hover {
+	opacity: 0.9;
+}
+
+.voucher-message {
+	margin: -12px 0 0;
+	font-size: 0.85rem;
+	color: #cbd5e1;
+}
+
+.payment-summary {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding-top: 8px;
+	color: #b0b3b8;
+	font-size: 0.95rem;
+}
+
+.summary-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.summary-total {
+	color: #ffffff;
+	font-weight: 700;
+	font-size: 1.05rem;
+	margin-top: 4px;
+}
+
+.pay-button {
+	align-self: flex-start;
+	padding: 12px 36px;
+	border-radius: 999px;
+	border: none;
+	background-color: #09147a;
+	color: #ffffff;
+	font-size: 0.95rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.2s ease;
+}
+
+.pay-button:hover {
+	background-color: #192bc2;
+}
+
+@media (max-width: 900px) {
+	.checkout-section {
+		grid-template-columns: 1fr;
+		gap: 32px;
+	}
+
+	.checkout-plan-card {
+		max-width: 360px;
+	}
+}
+
+@media (max-width: 600px) {
+	.payment-methods {
+		grid-template-columns: 1fr;
+	}
+
+	.voucher-row {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.pay-button {
+		width: 100%;
+	}
+}

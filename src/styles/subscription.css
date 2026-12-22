@@ -1,0 +1,183 @@
+.subscription-wrapper {
+	background-color: #181a1c;
+	color: #ffffff;
+	width: 100%;
+}
+
+/* Frame 1: Benefits */
+.benefits-section {
+	max-width: 1100px;
+	margin: 0 auto;
+	padding: 64px 24px;
+	text-align: center;
+}
+
+.section-title {
+	font-size: clamp(1.5rem, 2.5vw, 2rem);
+	font-weight: 700;
+	margin-bottom: 12px;
+}
+
+.section-subtitle {
+	font-size: 0.95rem;
+	color: #e2e8f0;
+	margin-bottom: 48px;
+}
+
+.benefits-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 48px 32px;
+	margin-top: 48px;
+}
+
+.benefit-item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 16px;
+}
+
+.benefit-icon-wrapper {
+	color: #e2e8f0;
+	width: 40px;
+	height: 40px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.benefit-icon {
+	width: 36px;
+	height: 36px;
+}
+
+.benefit-text {
+	font-size: 0.95rem;
+	font-weight: 500;
+	color: #b0b3b8;
+	max-width: 200px;
+	line-height: 1.4;
+	margin: 0;
+}
+
+/* Frame 2: Pricing */
+.pricing-section {
+	background-color: #22282a;
+	padding: 64px 24px;
+	text-align: center;
+}
+
+.plans-grid {
+	max-width: 960px;
+	margin: 0 auto;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 28px;
+}
+
+.plan-card {
+	background: linear-gradient(180deg, #3b59d9 0%, #192bc2 100%);
+	border-radius: 12px;
+	padding: 28px 24px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	text-align: left;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.plan-badge {
+	background-color: #3d4142;
+	color: #ffffff;
+	font-size: 0.95rem;
+	font-weight: 600;
+	padding: 8px 20px;
+	border-radius: 999px;
+	margin-bottom: 24px;
+}
+
+.plan-meta {
+	font-size: 0.85rem;
+	line-height: 1.5;
+	color: #e8ecff;
+	margin-bottom: 20px;
+}
+
+.plan-meta p {
+	margin: 0;
+}
+
+.plan-features {
+	list-style: none;
+	padding: 0;
+	margin: 0 0 24px 0;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	width: 100%;
+}
+
+.plan-feature-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 0.85rem;
+	color: #ffffff;
+}
+
+.check-icon {
+	width: 16px;
+	height: 16px;
+	flex-shrink: 0;
+}
+
+.plan-divider {
+	width: 100%;
+	border: none;
+	border-top: 1px solid rgba(255, 255, 255, 0.2);
+	margin: auto 0 24px 0;
+}
+
+.plan-button {
+	width: 100%;
+	background-color: #ffffff;
+	color: #0f1e93;
+	border: none;
+	border-radius: 999px;
+	padding: 12px;
+	font-size: 0.95rem;
+	font-weight: 700;
+	cursor: pointer;
+	transition: opacity 0.2s ease;
+}
+
+.plan-change-plan {
+	display: block;
+	text-align: center;
+	text-decoration: none;
+}
+
+.plan-button:hover {
+	opacity: 0.9;
+}
+
+.plan-terms {
+	width: 100%;
+	text-align: center;
+	font-size: 0.7rem;
+	color: rgba(255, 255, 255, 0.8);
+	margin: 10px 0 0 0;
+}
+
+@media (max-width: 768px) {
+	.benefits-grid {
+		grid-template-columns: repeat(2, 1fr);
+		gap: 32px 16px;
+	}
+
+	.plans-grid {
+		grid-template-columns: 1fr;
+		max-width: 340px;
+	}
+}
