@@ -4,7 +4,7 @@ Aplikasi web katalog film dan series bergaya streaming yang dibangun menggunakan
 
 ## Live Demo
 
-- Deploy: `https://your-chill-app.vercel.app`
+- Deploy: `https://chill-app-labib.vercel.app/`
 
 ## Fitur Utama
 
