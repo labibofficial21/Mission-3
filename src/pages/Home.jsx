@@ -6,6 +6,8 @@ import { useState, useEffect } from "react";
 import { movieGenres } from "../data/genres";
 import { YOUTUBE_TRAILERS } from "../data/youtubeTrailers";
 import CarouselSection from "./CarouselSection";
+import { useDispatch, useSelector } from "react-redux";
+import { addMovieToWatchlist } from "../redux/slices/watchlistSlice";
 
 const API_KEY = "c3a26236bc9cfae94eab024a8680ac80";
 
@@ -20,6 +22,9 @@ function Home() {
 	const [showDetail, setShowDetail] = useState(false);
 	const [trailerKey, setTrailerKey] = useState(null);
 	const [isLoadingTrailer, setIsLoadingTrailer] = useState(false);
+
+	const dispatch = useDispatch();
+	const reduxWatchlistMovies = useSelector((state) => state.watchlist.movies);
 
 	async function handlePlayTrailer(movie) {
 		if (!movie?.id) return;
@@ -50,28 +55,26 @@ function Home() {
 		}
 	}
 
-	function addMovieToWatchlist() {
-		const activeItem = selectedMovie;
+	async function handleAddMovieToWatchlist() {
+		if (!selectedMovie) return;
 
-		if (!activeItem) return;
-
-		const watchlist = JSON.parse(localStorage.getItem("watchlist_movie")) || [];
-
-		const alreadyExists = watchlist.some((item) => item.id === activeItem.id);
+		const alreadyExists = reduxWatchlistMovies.some((movie) => movie.tmdb_id === selectedMovie.id);
 
 		if (alreadyExists) {
 			alert("Sudah ada di Watchlist!");
-			setSelectedMovie(false);
+			setSelectedMovie(null);
 			return;
 		}
 
-		const updatedWatchlist = [...watchlist, activeItem];
+		try {
+			await dispatch(addMovieToWatchlist(selectedMovie)).unwrap();
 
-		localStorage.setItem("watchlist_movie", JSON.stringify(updatedWatchlist));
-
-		alert("Film Berhasil ditambahkan!");
-
-		setSelectedMovie(false);
+			alert("Film Berhasil ditambahkan!");
+			setSelectedMovie(null);
+		} catch (error) {
+			console.error("Gagal menambahkan film:", error);
+			alert("Gagal menambahkan film!");
+		}
 	}
 
 	useEffect(() => {
@@ -348,7 +351,7 @@ function Home() {
 									{isLoadingTrailer ? "..." : "▶"}
 								</button>
 
-								<button title="Watchlist" onClick={addMovieToWatchlist}>
+								<button title="Watchlist" onClick={handleAddMovieToWatchlist}>
 									Add to Watchlist
 								</button>
 								<button title="Scroll Down" onClick={() => setShowDetail(!showDetail)}>

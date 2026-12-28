@@ -5,29 +5,54 @@ import { useState } from "react";
 import { movieGenres } from "../data/genres";
 import { YOUTUBE_TRAILERS } from "../data/youtubeTrailers";
 import { YOUTUBE_SERIES_TRAILERS } from "../data/youtubeSeriesTrailers";
+import { useSelector, useDispatch } from "react-redux";
+
+import { useEffect } from "react";
+import { fetchWatchlist, deleteWatchlistItem } from "../redux/slices/watchlistSlice";
 
 const API_KEY = "c3a26236bc9cfae94eab024a8680ac80";
 
 function MyList() {
 	const [selectedMovie, setSelectedMovie] = useState(null);
 	const [selectedSeries, setSelectedSeries] = useState(null);
+	const [detailItem, setDetailItem] = useState(null);
 	const activeItem = selectedMovie || selectedSeries;
 	const [showDetail, setShowDetail] = useState(false);
 
-	const [movieWatchlist, setMovieWatchlist] = useState(() => {
-		return JSON.parse(localStorage.getItem("watchlist_movie")) || [];
-	});
+	const movieWatchlist = useSelector((state) => state.watchlist.movies);
+	const seriesWatchlist = useSelector((state) => state.watchlist.series);
+	const dispatch = useDispatch();
 
-	const [seriesWatchlist, setSeriesWatchlist] = useState(() => {
-		return JSON.parse(localStorage.getItem("watchlist_series")) || [];
-	});
+	useEffect(() => {
+		dispatch(fetchWatchlist());
+	}, [dispatch]);
 
 	const [trailerKey, setTrailerKey] = useState(null);
 	const [trailerTitle, setTrailerTitle] = useState("");
 	const [isLoadingTrailer, setIsLoadingTrailer] = useState(false);
 
+	async function fetchItemDetail(item) {
+		if (!item?.tmdb_id) return;
+
+		const mediaType = item.media_type === "series" ? "tv" : "movie";
+
+		try {
+			const res = await fetch(`https://api.themoviedb.org/3/${mediaType}/${item.tmdb_id}?api_key=${API_KEY}`);
+
+			if (!res.ok) {
+				throw new Error("Gagal mengambil detail TMDB");
+			}
+
+			const data = await res.json();
+			setDetailItem(data);
+		} catch (error) {
+			console.error("Gagal mengambil detail:", error);
+			setDetailItem(null);
+		}
+	}
+
 	async function handlePlayTrailer(item) {
-		if (!item?.id) return;
+		if (!item?.tmdb_id) return;
 
 		const isSeries = Boolean(selectedSeries);
 		const mediaType = isSeries ? "tv" : "movie";
@@ -36,15 +61,15 @@ function MyList() {
 		setTrailerTitle(item.title || item.name || "Trailer");
 
 		// 1. Cek mapping manual sesuai tipe (movie / tv)
-		if (manualMap[item.id]) {
-			setTrailerKey(manualMap[item.id]);
+		if (manualMap[item.tmdb_id]) {
+			setTrailerKey(manualMap[item.tmdb_id]);
 			return;
 		}
 
 		// 2. Fallback ke endpoint TMDB /movie/{id}/videos atau /tv/{id}/videos
 		setIsLoadingTrailer(true);
 		try {
-			const res = await fetch(`https://api.themoviedb.org/3/${mediaType}/${item.id}/videos?api_key=${API_KEY}`);
+			const res = await fetch(`https://api.themoviedb.org/3/${mediaType}/${item.tmdb_id}/videos?api_key=${API_KEY}`);
 			const data = await res.json();
 			const ytVideo = data.results?.find((v) => v.site === "YouTube" && v.type === "Trailer") || data.results?.find((v) => v.site === "YouTube");
 
@@ -61,28 +86,26 @@ function MyList() {
 	}
 
 	// Menghapus Movie atau Series
-	function removeFromWatchlist() {
+	async function removeFromWatchlist() {
 		if (!activeItem) return;
 
-		if (selectedMovie) {
-			const updatedWatchlist = movieWatchlist.filter((item) => item.id !== activeItem.id);
+		try {
+			await dispatch(
+				deleteWatchlistItem({
+					id: activeItem.id,
+					mediaType: activeItem.media_type,
+				}),
+			).unwrap();
 
-			localStorage.setItem("watchlist_movie", JSON.stringify(updatedWatchlist));
+			setSelectedMovie(null);
+			setSelectedSeries(null);
+			setShowDetail(false);
 
-			setMovieWatchlist(updatedWatchlist);
+			alert("Berhasil dihapus dari Watchlist!");
+		} catch (error) {
+			console.error("Gagal menghapus Watchlist:", error);
+			alert("Gagal menghapus dari Watchlist!");
 		}
-
-		if (selectedSeries) {
-			const updatedWatchlist = seriesWatchlist.filter((item) => item.id !== activeItem.id);
-
-			localStorage.setItem("watchlist_series", JSON.stringify(updatedWatchlist));
-
-			setSeriesWatchlist(updatedWatchlist);
-		}
-
-		setSelectedMovie(null);
-		setSelectedSeries(null);
-		setShowDetail(false);
 	}
 
 	// Menampilkan Movie
@@ -93,6 +116,8 @@ function MyList() {
 			onClick={() => {
 				setSelectedMovie(movie);
 				setSelectedSeries(null);
+				setDetailItem(null);
+				fetchItemDetail(movie);
 			}}>
 			<img src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`} alt={movie.title} />
 
@@ -113,6 +138,8 @@ function MyList() {
 			onClick={() => {
 				setSelectedSeries(series);
 				setSelectedMovie(null);
+				setDetailItem(null);
+				fetchItemDetail(series);
 			}}>
 			<img src={`https://image.tmdb.org/t/p/w500${series.poster_path}`} alt={series.name} />
 
@@ -210,7 +237,10 @@ function MyList() {
 								))}
 							</div>
 
-							<img src={`https://image.tmdb.org/t/p/w780${activeItem.backdrop_path}`} alt={activeItem.title || activeItem.name} />
+							<img
+								src={`https://image.tmdb.org/t/p/w780${detailItem?.backdrop_path}`}
+								alt={detailItem?.title || detailItem?.name || activeItem.title || activeItem.name}
+							/>
 
 							<div className="popup-buttons">
 								<button type="button" title="Play" disabled={isLoadingTrailer} onClick={() => handlePlayTrailer(activeItem)}>
@@ -229,7 +259,7 @@ function MyList() {
 							{showDetail && (
 								<div className="movie-detail">
 									<h3>Synopsis</h3>
-									<p>{activeItem.overview || "Sinopsis belum tersedia."}</p>
+									<p>{detailItem?.overview || "Sinopsis belum tersedia."}</p>
 								</div>
 							)}
 						</div>

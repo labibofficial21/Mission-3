@@ -6,6 +6,8 @@ import { useState, useEffect } from "react";
 import { tvGenres } from "../data/genres";
 import { YOUTUBE_SERIES_TRAILERS } from "../data/youtubeSeriesTrailers";
 import CarouselSection from "./CarouselSection";
+import { useDispatch, useSelector } from "react-redux";
+import { addSeriesToWatchlist } from "../redux/slices/watchlistSlice";
 
 const API_KEY = "c3a26236bc9cfae94eab024a8680ac80";
 
@@ -21,6 +23,10 @@ function Series() {
 	const [trailerKey, setTrailerKey] = useState(null);
 	const [trailerTitle, setTrailerTitle] = useState("");
 	const [isLoadingTrailer, setIsLoadingTrailer] = useState(false);
+
+	const dispatch = useDispatch();
+
+	const reduxWatchlistSeries = useSelector((state) => state.watchlist.series);
 
 	async function handlePlaySeriesTrailer(series) {
 		if (!series?.id) return;
@@ -54,28 +60,26 @@ function Series() {
 		}
 	}
 
-	function addSeriesToWatchlist() {
-		const activeItem = selectedSeries;
+	async function handleAddSeriesToWatchlist() {
+		if (!selectedSeries) return;
 
-		if (!activeItem) return;
-
-		const watchlist = JSON.parse(localStorage.getItem("watchlist_series")) || [];
-
-		const alreadyExists = watchlist.some((item) => item.id === activeItem.id);
+		const alreadyExists = reduxWatchlistSeries.some((series) => series.tmdb_id === selectedSeries.id);
 
 		if (alreadyExists) {
 			alert("Sudah ada di Watchlist!");
-			setSelectedSeries(false);
+			setSelectedSeries(null);
 			return;
 		}
 
-		const updatedWatchlist = [...watchlist, activeItem];
+		try {
+			await dispatch(addSeriesToWatchlist(selectedSeries)).unwrap();
 
-		localStorage.setItem("watchlist_series", JSON.stringify(updatedWatchlist));
-
-		alert("Series Berhasil ditambahkan!");
-
-		setSelectedSeries(false);
+			alert("Series berhasil ditambahkan!");
+			setSelectedSeries(null);
+		} catch (error) {
+			console.error("Gagal menambahkan series:", error);
+			alert("Gagal menambahkan series!");
+		}
 	}
 
 	useEffect(() => {
@@ -351,7 +355,7 @@ function Series() {
 								<button type="button" title="Play" disabled={isLoadingTrailer} onClick={() => handlePlaySeriesTrailer(selectedSeries)}>
 									{isLoadingTrailer ? "..." : "▶"}
 								</button>
-								<button type="button" title="Watchlist" onClick={addSeriesToWatchlist}>
+								<button type="button" title="Watchlist" onClick={handleAddSeriesToWatchlist}>
 									Add to Watchlist
 								</button>
 								<button type="button" title="Scroll Down" onClick={() => setShowDetail(!showDetail)}>
